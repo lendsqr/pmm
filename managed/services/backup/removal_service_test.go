@@ -236,14 +236,15 @@ func TestDeleteArtifact(t *testing.T) {
 
 	t.Run("failed artifact removes partial upload", func(t *testing.T) {
 		artifact, err := models.CreateArtifact(db.Querier, models.CreateArtifactParams{
-			Name:       "failed_artifact",
-			Vendor:     "MySQL",
-			LocationID: locationRes.ID,
-			ServiceID:  *agent.ServiceID,
-			DataModel:  models.PhysicalDataModel,
-			Mode:       models.Snapshot,
-			Status:     models.ErrorBackupStatus,
-			Folder:     "artifact_folder",
+			Name:        "failed_artifact",
+			Vendor:      "MySQL",
+			LocationID:  locationRes.ID,
+			ServiceID:   *agent.ServiceID,
+			DataModel:   models.PhysicalDataModel,
+			Mode:        models.Snapshot,
+			Status:      models.ErrorBackupStatus,
+			Folder:      "artifact_folder",
+			Compression: models.Default,
 		})
 		require.NoError(t, err)
 
