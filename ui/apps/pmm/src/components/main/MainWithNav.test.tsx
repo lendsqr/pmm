@@ -2,15 +2,19 @@ import { TestWrapper } from 'utils/testWrapper';
 import { MainWithNav } from './MainWithNav';
 import { render, screen } from '@testing-library/react';
 import { wrapWithGrafana, wrapWithQueryProvider } from 'utils/testUtils';
+import { TEST_USER_ADMIN } from 'utils/testStubs';
+import { User } from 'types/user.types';
 
 const setup = ({
   isLoading = false,
   isLoggedIn = false,
+  isAnonymous = false,
   kioskModeActive = false,
   search = '',
 }: {
   isLoading?: boolean;
   isLoggedIn?: boolean;
+  isAnonymous?: boolean;
   kioskModeActive?: boolean;
   /** URL search string (e.g. "render=1" for Grafana renderer). Prepended with "?" when setting location.search */
   search?: string;
@@ -25,8 +29,16 @@ const setup = ({
     writable: true,
   });
 
+  let user: User | undefined;
+  if (isLoggedIn) {
+    user = TEST_USER_ADMIN;
+  }
+
   return render(
-    <TestWrapper authContext={{ isLoading, isLoggedIn }}>
+    <TestWrapper
+      authContext={{ isLoading, isLoggedIn, isAnonymous }}
+      userContext={{ isLoading: false, user }}
+    >
       {wrapWithQueryProvider(
         wrapWithGrafana(<MainWithNav />, { isFullScreen: kioskModeActive })
       )}
@@ -57,6 +69,12 @@ describe('MainWithNav', () => {
     setup({ isLoading: false, isLoggedIn: false, kioskModeActive: false });
 
     expect(screen.queryByTestId('pmm-sidebar')).toBeNull();
+  });
+
+  it('shows sidebar to an anonymous visitor', () => {
+    setup({ isLoading: false, isLoggedIn: false, isAnonymous: true });
+
+    expect(screen.getByTestId('pmm-sidebar')).toBeInTheDocument();
   });
 
   it('does not show sidebar when kiosk mode is active', () => {

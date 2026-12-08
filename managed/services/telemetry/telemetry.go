@@ -18,6 +18,7 @@ package telemetry
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"sync"
 	"time"
@@ -25,7 +26,6 @@ import (
 	"github.com/google/uuid"
 	pmmv1 "github.com/percona/platform/gen/telemetry/events/pmm"
 	telemetryv1 "github.com/percona/platform/gen/telemetry/generic"
-	"github.com/pkg/errors"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -146,6 +146,9 @@ func (s *Service) Run(ctx context.Context) {
 		}
 
 		report := s.prepareReport(ctx)
+		if report == nil {
+			return
+		}
 
 		if s.l.Logger.IsLevelEnabled(logrus.DebugLevel) {
 			s.l.Debugf("\nTelemetry captured:\n%s\n", s.Format(report))
@@ -233,9 +236,13 @@ func (s *Service) processSendCh(ctx context.Context) {
 	}
 }
 
-func (s *Service) prepareReport(ctx context.Context) *telemetryv1.GenericReport { //nolint:gocognit
+func (s *Service) prepareReport(ctx context.Context) *telemetryv1.GenericReport {
 	initializedDataSources := make(map[DataSourceName]DataSource)
-	telemetryMetric, _ := s.makeMetric(ctx)
+	telemetryMetric, err := s.makeMetric(ctx)
+	if err != nil {
+		s.l.Errorf("Failed to prepare telemetry report: %s", err)
+		return nil
+	}
 	var totalTime time.Duration
 
 	// initialize datasources
@@ -336,7 +343,8 @@ func (s *Service) makeMetric(ctx context.Context) (*telemetryv1.GenericReport, e
 	var settings *models.Settings
 	err := s.db.InTransactionContext(ctx, nil, func(tx *reform.TX) error {
 		var e error
-		if settings, e = models.GetSettings(tx); e != nil {
+		settings, e = models.GetSettings(tx)
+		if e != nil {
 			return e
 		}
 

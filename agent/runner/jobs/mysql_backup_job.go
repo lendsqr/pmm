@@ -18,6 +18,8 @@ import (
 	"bytes"
 	"context"
 	"database/sql"
+	"errors"
+	"fmt"
 	"io"
 	"net"
 	"os"
@@ -31,7 +33,6 @@ import (
 
 	"github.com/go-sql-driver/mysql"
 	"github.com/hashicorp/go-version"
-	"github.com/pkg/errors"
 	"github.com/sirupsen/logrus"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -130,12 +131,12 @@ func (j *MySQLBackupJob) DSN() string {
 func (j *MySQLBackupJob) Run(ctx context.Context, send Send) error {
 	err := j.binariesInstalled()
 	if err != nil {
-		return errors.WithStack(err)
+		return err
 	}
 
 	xtrabackupMetadata, err := j.backup(ctx)
 	if err != nil {
-		return errors.WithStack(err)
+		return err
 	}
 
 	// mysqlArtifactFiles returns list of files and folders the backup consists of (hardcoded).
@@ -168,7 +169,7 @@ func (j *MySQLBackupJob) Run(ctx context.Context, send Send) error {
 func readXtrabackupCheckpoints(dir string) (*backuppb.XtrabackupMetadata, error) {
 	content, err := os.ReadFile(path.Join(dir, "xtrabackup_checkpoints")) //nolint:gosec // path is an agent-controlled tempdir
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to read xtrabackup_checkpoints")
+		return nil, fmt.Errorf("failed to read xtrabackup_checkpoints: %w", err)
 	}
 
 	metadata := &backuppb.XtrabackupMetadata{}
@@ -219,7 +220,7 @@ func (j *MySQLBackupJob) openMySQL() (*sql.DB, error) {
 
 	connector, err := mysql.NewConnector(cfg)
 	if err != nil {
-		return nil, errors.WithStack(err)
+		return nil, err
 	}
 	return sql.OpenDB(connector), nil
 }
@@ -261,19 +262,19 @@ func (j *MySQLBackupJob) pageTrackingUsable(ctx context.Context) bool {
 func (j *MySQLBackupJob) binariesInstalled() error {
 	_, err := exec.LookPath(xtrabackupBin)
 	if err != nil {
-		return errors.Wrapf(err, "lookpath: %s", xtrabackupBin)
+		return fmt.Errorf("lookpath=%s: %w", xtrabackupBin, err)
 	}
 
 	if j.compression == backuppb.BackupCompression_BACKUP_COMPRESSION_QUICKLZ {
 		if _, err := exec.LookPath(qpressBin); err != nil {
-			return errors.Wrapf(err, "lookpath: %s", qpressBin)
+			return fmt.Errorf("lookpath=%s: %w", qpressBin, err)
 		}
 	}
 
 	if j.locationConfig.Type == S3BackupLocationType {
 		_, err = exec.LookPath(xbcloudBin)
 		if err != nil {
-			return errors.Wrapf(err, "lookpath: %s", xbcloudBin)
+			return fmt.Errorf("lookpath=%s: %w", xbcloudBin, err)
 		}
 	}
 
@@ -285,7 +286,7 @@ func (j *MySQLBackupJob) backup(ctx context.Context) (*backuppb.XtrabackupMetada
 	// --extra-lsndir writes xtrabackup_checkpoints (to_lsn/from_lsn) here even while streaming to cloud.
 	lsnDir, err := os.MkdirTemp("", "mysql-backup-lsn")
 	if err != nil {
-		return nil, errors.Wrap(err, "failed to create LSN tempdir")
+		return nil, fmt.Errorf("failed to create LSN tempdir: %w", err)
 	}
 	defer func() {
 		if err := os.RemoveAll(lsnDir); err != nil {
@@ -294,7 +295,7 @@ func (j *MySQLBackupJob) backup(ctx context.Context) (*backuppb.XtrabackupMetada
 	}()
 
 	if err := j.streamBackup(ctx, lsnDir); err != nil {
-		return nil, errors.WithStack(err)
+		return nil, err
 	}
 
 	return readXtrabackupCheckpoints(lsnDir)
@@ -306,7 +307,7 @@ func (j *MySQLBackupJob) streamBackup(ctx context.Context, lsnDir string) (rerr 
 
 	tmpDir, err := os.MkdirTemp("", "mysql-backup")
 	if err != nil {
-		return errors.Wrapf(err, "failed to create tempdir")
+		return fmt.Errorf("failed to create tempdir: %w", err)
 	}
 
 	defer func() {
@@ -355,7 +356,7 @@ func (j *MySQLBackupJob) streamBackup(ctx context.Context, lsnDir string) (rerr 
 		xtrabackupCmd.Args = append(xtrabackupCmd.Args, "--compress=lz4")
 	case backuppb.BackupCompression_BACKUP_COMPRESSION_NONE:
 	default:
-		return errors.Errorf("unknown compression: %s", j.compression)
+		return fmt.Errorf("unknown compression: %s", j.compression)
 	}
 
 	if j.pageTrackingUsable(ctx) {
@@ -366,7 +367,7 @@ func (j *MySQLBackupJob) streamBackup(ctx context.Context, lsnDir string) (rerr 
 	if fifoStreams > 0 {
 		fifoDir, err = os.MkdirTemp("", "mysql-backup-fifo")
 		if err != nil {
-			return errors.Wrap(err, "failed to create FIFO tempdir")
+			return fmt.Errorf("failed to create FIFO tempdir: %w", err)
 		}
 		defer func() {
 			if err := os.RemoveAll(fifoDir); err != nil {
@@ -421,7 +422,7 @@ func (j *MySQLBackupJob) streamBackup(ctx context.Context, lsnDir string) (rerr 
 				"--fifo-dir="+fifoDir)
 		}
 	default:
-		return errors.Errorf("unknown location config")
+		return errors.New("unknown location config")
 	}
 
 	var outBuffer bytes.Buffer
@@ -433,18 +434,19 @@ func (j *MySQLBackupJob) streamBackup(ctx context.Context, lsnDir string) (rerr 
 	if fifoStreams == 0 {
 		xtrabackupStdout, err = xtrabackupCmd.StdoutPipe()
 		if err != nil {
-			return errors.Wrapf(err, "failed to get xtrabackup stdout pipe")
+			return fmt.Errorf("failed to get xtrabackup stdout pipe: %w", err)
 		}
 	}
 
 	wrapError := func(err error) error {
-		return errors.Wrapf(err, "xtrabackup err: %s\n xbcloud out: %s\n xbcloud err: %s",
-			errBackupBuffer.String(), outBuffer.String(), errCloudBuffer.String())
+		return fmt.Errorf("xtrabackup stderr: %s\n xbcloud stdout: %s\n xbcloud stderr: %s\nerr: %w",
+			errBackupBuffer.String(), outBuffer.String(), errCloudBuffer.String(), err)
 	}
 
-	if err := xtrabackupCmd.Start(); err != nil {
+	err = xtrabackupCmd.Start()
+	if err != nil {
 		cancel()
-		return wrapError(err)
+		return fmt.Errorf("xtrabackup start failed: %w", wrapError(err))
 	}
 
 	defer func() {
@@ -452,9 +454,9 @@ func (j *MySQLBackupJob) streamBackup(ctx context.Context, lsnDir string) (rerr 
 		if err != nil {
 			cancel()
 			if rerr != nil {
-				rerr = errors.Wrapf(rerr, "xtrabackup wait error: %s", err)
+				rerr = errors.Join(rerr, fmt.Errorf("xtrabackup wait failed: %w", err))
 			} else {
-				rerr = wrapError(err)
+				rerr = fmt.Errorf("xtrabackup wait failed: %w", wrapError(err))
 			}
 		}
 	}()
@@ -468,9 +470,10 @@ func (j *MySQLBackupJob) streamBackup(ctx context.Context, lsnDir string) (rerr 
 	}
 	xbcloudCmd.Stdout = &outBuffer
 	xbcloudCmd.Stderr = &errCloudBuffer
-	if err := xbcloudCmd.Start(); err != nil {
+	err = xbcloudCmd.Start()
+	if err != nil {
 		cancel()
-		return wrapError(err)
+		return fmt.Errorf("xbcloud start failed: %w", wrapError(err))
 	}
 
 	defer func() {
@@ -478,9 +481,9 @@ func (j *MySQLBackupJob) streamBackup(ctx context.Context, lsnDir string) (rerr 
 		if err != nil {
 			cancel()
 			if rerr != nil {
-				rerr = errors.Wrapf(rerr, "xbcloud wait error: %s", err)
+				rerr = errors.Join(rerr, fmt.Errorf("xbcloud wait failed: %w", err))
 			} else {
-				rerr = wrapError(err)
+				rerr = fmt.Errorf("xbcloud wait failed: %w", wrapError(err))
 			}
 		}
 	}()

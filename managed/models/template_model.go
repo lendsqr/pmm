@@ -17,9 +17,9 @@ package models
 
 import (
 	"database/sql/driver"
+	"fmt"
 	"time"
 
-	"github.com/pkg/errors"
 	"gopkg.in/reform.v1"
 
 	"github.com/percona/pmm/managed/pi/common"
@@ -110,6 +110,10 @@ type AlertExprParamDefinition struct {
 	FloatParam *FloatParam `json:"float_param"`
 	// BoolParam   *BoolParam   `json:"bool_param"`
 	// StringParam *StringParam `json:"string_param"`
+
+	// Overridable reports whether a per-target threshold override may be set for this
+	// parameter without rewriting the alert rule.
+	Overridable bool `json:"overridable,omitempty"`
 }
 
 // ParamType represents parameter type.
@@ -175,7 +179,7 @@ func (s *Severity) Scan(src any) error {
 		*s = Severity(cs)
 		return nil
 	default:
-		return errors.Errorf("expected string, got %T (%q)", src, src)
+		return fmt.Errorf("expected string, got %T (%q)", src, src)
 	}
 }
 

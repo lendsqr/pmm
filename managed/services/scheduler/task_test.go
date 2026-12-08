@@ -26,7 +26,7 @@ import (
 func TestValidation(t *testing.T) {
 	t.Parallel()
 
-	t.Run("mySQL task", func(t *testing.T) {
+	t.Run("MySQL task", func(t *testing.T) {
 		t.Parallel()
 
 		tests := []struct {
@@ -140,7 +140,7 @@ func TestValidation(t *testing.T) {
 					Mode:        models.Snapshot,
 					Compression: models.Default,
 				},
-				errMsg: "unsupported backup data model for mySQL: logical",
+				errMsg: "unsupported backup data model for MySQL: logical",
 			},
 			{
 				name: "normal incremental",
@@ -163,7 +163,7 @@ func TestValidation(t *testing.T) {
 					Mode:        models.PITR,
 					Compression: models.Default,
 				},
-				errMsg: "unsupported backup mode for mySQL: pitr",
+				errMsg: "unsupported backup mode for MySQL: pitr",
 			},
 		}
 
@@ -310,7 +310,7 @@ func TestValidation(t *testing.T) {
 					Mode:        models.Incremental,
 					Compression: models.Default,
 				},
-				errMsg: "unsupported backup mode for mongoDB: incremental",
+				errMsg: "unsupported backup mode for MongoDB: incremental",
 			},
 			{
 				name: "no error on physical snapshot backups",

@@ -42,7 +42,7 @@ func main() {
 	kong.Parse(
 		&opts,
 		kong.Name("encryption-rotation"),
-		kong.Description(fmt.Sprintf("Version %s", version.Version)), //nolint:perfsprint
+		kong.Description("Version "+version.Version),
 		kong.UsageOnError(),
 		kong.ConfigureHelp(kong.HelpOptions{
 			Compact:             true,
@@ -75,7 +75,7 @@ func main() {
 	}
 
 	statusCode, err := encryptionService.RotateEncryptionKey(sqlDB, "pmm-managed")
-	sqlDB.Close() //nolint:errcheck
+	_ = sqlDB.Close()
 	if err != nil {
 		logrus.Error(err)
 		os.Exit(statusCode)

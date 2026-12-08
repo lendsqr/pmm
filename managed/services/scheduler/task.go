@@ -17,9 +17,9 @@ package scheduler
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"time"
-
-	"github.com/pkg/errors"
 
 	"github.com/percona/pmm/managed/models"
 	"github.com/percona/pmm/managed/services/backup"
@@ -97,11 +97,11 @@ func NewMySQLBackupTask(params *BackupTaskParams) (Task, error) { //nolint:iretu
 	}
 
 	if params.Mode != models.Snapshot && params.Mode != models.Incremental {
-		return nil, errors.Errorf("unsupported backup mode for mySQL: %s", params.Mode)
+		return nil, fmt.Errorf("unsupported backup mode for MySQL: %s", params.Mode)
 	}
 
 	if params.DataModel != models.PhysicalDataModel {
-		return nil, errors.Errorf("unsupported backup data model for mySQL: %s", params.DataModel)
+		return nil, fmt.Errorf("unsupported backup data model for MySQL: %s", params.DataModel)
 	}
 
 	return &mySQLBackupTask{
@@ -132,20 +132,18 @@ func (t *mySQLBackupTask) Type() models.ScheduledTaskType {
 func (t *mySQLBackupTask) Data() *models.ScheduledTaskData {
 	return &models.ScheduledTaskData{
 		MySQLBackupTask: &models.MySQLBackupTaskData{
-			CommonBackupTaskData: models.CommonBackupTaskData{
-				ServiceID:     t.ServiceID,
-				ClusterName:   t.ClusterName,
-				LocationID:    t.LocationID,
-				Name:          t.Name,
-				Description:   t.Description,
-				Retention:     t.Retention,
-				DataModel:     t.DataModel,
-				Mode:          t.Mode,
-				Retries:       t.Retries,
-				RetryInterval: t.RetryInterval,
-				Folder:        t.Folder,
-				Compression:   t.Compression,
-			},
+			ServiceID:     t.ServiceID,
+			ClusterName:   t.ClusterName,
+			LocationID:    t.LocationID,
+			Name:          t.Name,
+			Description:   t.Description,
+			Retention:     t.Retention,
+			DataModel:     t.DataModel,
+			Mode:          t.Mode,
+			Retries:       t.Retries,
+			RetryInterval: t.RetryInterval,
+			Folder:        t.Folder,
+			Compression:   t.Compression,
 		},
 	}
 }
@@ -163,11 +161,11 @@ func NewMongoDBBackupTask(params *BackupTaskParams) (Task, error) { //nolint:ire
 	}
 
 	if params.Mode != models.Snapshot && params.Mode != models.PITR {
-		return nil, errors.Errorf("unsupported backup mode for mongoDB: %s", params.Mode)
+		return nil, fmt.Errorf("unsupported backup mode for MongoDB: %s", params.Mode)
 	}
 
 	if params.Mode == models.PITR && params.DataModel != models.LogicalDataModel {
-		return nil, errors.WithMessage(backup.ErrIncompatibleDataModel, "PITR is only supported for logical backups")
+		return nil, fmt.Errorf("PITR is only supported for logical backups: %w", backup.ErrIncompatibleDataModel)
 	}
 
 	return &mongoDBBackupTask{
@@ -198,20 +196,18 @@ func (t *mongoDBBackupTask) Type() models.ScheduledTaskType {
 func (t *mongoDBBackupTask) Data() *models.ScheduledTaskData {
 	return &models.ScheduledTaskData{
 		MongoDBBackupTask: &models.MongoBackupTaskData{
-			CommonBackupTaskData: models.CommonBackupTaskData{
-				ServiceID:     t.ServiceID,
-				ClusterName:   t.ClusterName,
-				LocationID:    t.LocationID,
-				Name:          t.Name,
-				Description:   t.Description,
-				DataModel:     t.DataModel,
-				Mode:          t.Mode,
-				Retention:     t.Retention,
-				Retries:       t.Retries,
-				RetryInterval: t.RetryInterval,
-				Folder:        t.Folder,
-				Compression:   t.Compression,
-			},
+			ServiceID:     t.ServiceID,
+			ClusterName:   t.ClusterName,
+			LocationID:    t.LocationID,
+			Name:          t.Name,
+			Description:   t.Description,
+			DataModel:     t.DataModel,
+			Mode:          t.Mode,
+			Retention:     t.Retention,
+			Retries:       t.Retries,
+			RetryInterval: t.RetryInterval,
+			Folder:        t.Folder,
+			Compression:   t.Compression,
 		},
 	}
 }

@@ -16,13 +16,12 @@ package client
 
 import (
 	"context"
+	"fmt"
 	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
-
-	"github.com/pkg/errors"
 
 	"github.com/percona/pmm/agent/utils/templates"
 	agentv1 "github.com/percona/pmm/api/agent/v1"
@@ -34,20 +33,20 @@ func (c *Client) handlePBMSwitchRequest(ctx context.Context, req *agentv1.PBMSwi
 	c.l.Infof("Switching pbm Point-in-Time Recovery feature to the state enabled: %t", req.Enabled)
 	_, err := exec.LookPath(pbmBin)
 	if err != nil {
-		return errors.Wrapf(err, "lookpath: %s", pbmBin)
+		return fmt.Errorf("lookpath=%s: %w", pbmBin, err)
 	}
 
 	tempdir := filepath.Join(c.cfg.Get().Paths.TempDir, "pbm-switch-pitr", strconv.Itoa(int(id)))
 	dsn, err := templates.RenderDSN(req.Dsn, req.TextFiles, tempdir)
 	defer templates.CleanupTempDir(tempdir, c.l)
 	if err != nil {
-		return errors.WithStack(err)
+		return err
 	}
 
 	// TODO following line is a quick patch. Come up with something better.
 	dsn = strings.Replace(dsn, "directConnection=true", "directConnection=false", 1)
 
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second) //nolint:mnd
 	defer cancel()
 
 	output, err := exec.CommandContext(
@@ -60,7 +59,7 @@ func (c *Client) handlePBMSwitchRequest(ctx context.Context, req *agentv1.PBMSwi
 	).
 		CombinedOutput() // #nosec G204
 	if err != nil {
-		return errors.Wrapf(err, "pbm config error: %s", string(output))
+		return fmt.Errorf("pbm config error: %s: %w", string(output), err)
 	}
 
 	return nil

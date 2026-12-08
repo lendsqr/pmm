@@ -17,16 +17,20 @@ package agentv1
 
 import (
 	"encoding/json"
+	"fmt"
 	"reflect"
 	"time"
 
-	"github.com/pkg/errors"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 //go-sumtype:decl isQueryActionValue_Kind
+
+// MongoDBArbiterUnauthorized starts the error of a MongoDB query Action that an arbiter rejected as unauthenticated.
+// An arbiter stores no users, so no connection to it is authenticated, and the query can't succeed there.
+const MongoDBArbiterUnauthorized = "not available on MongoDB arbiter"
 
 func makeValue(value any) (*QueryActionValue, error) { //nolint:cyclop
 	// In the future, we may decide to:
@@ -126,7 +130,7 @@ func makeValue(value any) (*QueryActionValue, error) { //nolint:cyclop
 
 	case reflect.Map:
 		if v.Type().Key().Kind() != reflect.String {
-			return nil, errors.Errorf("makeValue: unhandled map key type for %[1]v (%[1]T)", value)
+			return nil, fmt.Errorf("makeValue: unhandled map key type for %[1]v (%[1]T)", value)
 		}
 
 		iter := v.MapRange()
@@ -140,7 +144,7 @@ func makeValue(value any) (*QueryActionValue, error) { //nolint:cyclop
 		return &QueryActionValue{Kind: &QueryActionValue_Map{Map: &QueryActionMap{Map: m}}}, nil
 
 	default:
-		return nil, errors.Errorf("unhandled %[1]v (%[1]T)", value)
+		return nil, fmt.Errorf("unhandled %[1]v (%[1]T)", value)
 	}
 }
 
@@ -165,7 +169,7 @@ func MarshalActionQuerySQLResult(columns []string, rows [][]any) ([]byte, error)
 	var err error
 	for i, row := range rows {
 		if len(columns) != len(row) {
-			return nil, errors.Errorf("invalid result: expected %d columns in row %d, got %d", len(columns), i, len(row))
+			return nil, fmt.Errorf("invalid result: expected %d columns in row %d, got %d", len(columns), i, len(row))
 		}
 
 		s := QueryActionSlice{
@@ -270,7 +274,7 @@ func makeInterface(value *QueryActionValue) (any, error) {
 		})
 
 	default:
-		return nil, errors.Errorf("unhandled %[1]v (%[1]T)", value)
+		return nil, fmt.Errorf("unhandled %[1]v (%[1]T)", value)
 	}
 }
 
@@ -280,7 +284,7 @@ func unmarshalActionQuerySQLResult(columns []string, rows []*QueryActionSlice) (
 	var err error
 	for i, s := range rows {
 		if len(columns) != len(s.Slice) {
-			return nil, errors.Errorf("invalid result: expected %d columns in row %d, got %d", len(columns), i, len(s.Slice))
+			return nil, fmt.Errorf("invalid result: expected %d columns in row %d, got %d", len(columns), i, len(s.Slice))
 		}
 
 		row := make(map[string]any, len(s.Slice))
@@ -330,7 +334,7 @@ func UnmarshalActionQueryResult(b []byte) ([]map[string]any, error) {
 	lenRows := len(res.Rows)
 	lenDocs := len(res.Docs)
 	if (lenColumns != 0 || lenRows != 0) && lenDocs != 0 {
-		return nil, errors.Errorf("invalid result: %d columns, %d rows, %d docs", lenColumns, lenRows, lenDocs)
+		return nil, fmt.Errorf("invalid result: %d columns, %d rows, %d docs", lenColumns, lenRows, lenDocs)
 	}
 
 	if lenColumns > 0 {
