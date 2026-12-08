@@ -260,7 +260,7 @@ func (UnimplementedBackupServiceServer) ListPitrTimeranges(context.Context, *Lis
 }
 
 func (UnimplementedBackupServiceServer) ListServiceCompression(context.Context, *ListServiceCompressionRequest) (*ListServiceCompressionResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListServiceCompression not implemented")
+	return nil, status.Error(codes.Unimplemented, "method ListServiceCompression not implemented")
 }
 func (UnimplementedBackupServiceServer) mustEmbedUnimplementedBackupServiceServer() {}
 func (UnimplementedBackupServiceServer) testEmbeddedByValue()                       {}

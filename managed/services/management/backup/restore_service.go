@@ -319,7 +319,7 @@ func convertRestoreHistoryItem(
 
 	compression, err := convertBackupCompression(artifact.Compression)
 	if err != nil {
-		return nil, errors.Wrapf(err, "restore history item id '%s'", i.ID)
+		return nil, fmt.Errorf("restore history item id '%s': %w", i.ID, err)
 	}
 
 	return &backupv1.RestoreHistoryItem{

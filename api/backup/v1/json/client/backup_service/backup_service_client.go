@@ -390,7 +390,7 @@ ListServiceCompression lists service compression
 Return a list of available compression methods for a service.
 */
 func (a *Client) ListServiceCompression(params *ListServiceCompressionParams, opts ...ClientOption) (*ListServiceCompressionOK, error) {
-	// TODO: Validate the params before sending
+	// NOTE: parameters are not validated before sending
 	if params == nil {
 		params = NewListServiceCompressionParams()
 	}
@@ -409,17 +409,22 @@ func (a *Client) ListServiceCompression(params *ListServiceCompressionParams, op
 	for _, opt := range opts {
 		opt(op)
 	}
-
 	result, err := a.transport.Submit(op)
 	if err != nil {
 		return nil, err
 	}
+
+	// only one success response has to be checked
 	success, ok := result.(*ListServiceCompressionOK)
 	if ok {
 		return success, nil
 	}
-	// unexpected success response
+
+	// unexpected success response.
+	//
+	// a default response is provided: fill this and return an error
 	unexpectedSuccess := result.(*ListServiceCompressionDefault)
+
 	return nil, runtime.NewAPIError("unexpected success response: content available as default response in error", unexpectedSuccess, unexpectedSuccess.Code())
 }
 

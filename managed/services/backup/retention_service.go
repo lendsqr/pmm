@@ -16,6 +16,7 @@
 package backup
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/sirupsen/logrus"

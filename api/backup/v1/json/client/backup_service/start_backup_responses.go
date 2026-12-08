@@ -283,7 +283,7 @@ func (o *StartBackupBody) validateDataModel(formats strfmt.Registry) error {
 	return nil
 }
 
-var startBackupBodyTypeCompressionPropEnum []interface{}
+var startBackupBodyTypeCompressionPropEnum []any
 
 func init() {
 	var res []string

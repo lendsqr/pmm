@@ -231,7 +231,7 @@ func (s *RemovalService) lockArtifact(artifactID string, lockingStatus models.Ba
 				return err
 			}
 			if len(children) > 0 {
-				return errors.Wrapf(ErrArtifactHasChildren, "cannot delete artifact %q: %d incremental backup(s) are based on it", artifact.ID, len(children))
+				return fmt.Errorf("cannot delete artifact %q: %d incremental backup(s) are based on it: %w", artifact.ID, len(children), ErrArtifactHasChildren)
 			}
 		}
 

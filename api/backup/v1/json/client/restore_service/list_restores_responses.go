@@ -741,7 +741,7 @@ func (o *ListRestoresOKBodyItemsItems0) validatePitrTimestamp(formats strfmt.Reg
 	return nil
 }
 
-var listRestoresOkBodyItemsItems0TypeCompressionPropEnum []interface{}
+var listRestoresOkBodyItemsItems0TypeCompressionPropEnum []any
 
 func init() {
 	var res []string

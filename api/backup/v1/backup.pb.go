@@ -1405,6 +1405,7 @@ var (
 		(*ListPitrTimerangesResponse)(nil),             // 30: backup.v1.ListPitrTimerangesResponse
 	}
 )
+
 var file_backup_v1_backup_proto_depIdxs = []int32{
 	17, // 0: backup.v1.StartBackupRequest.retry_interval:type_name -> google.protobuf.Duration
 	18, // 1: backup.v1.StartBackupRequest.data_model:type_name -> backup.v1.DataModel

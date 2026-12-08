@@ -759,7 +759,7 @@ func (o *ListScheduledBackupsOKBodyScheduledBackupsItems0) validateNextRun(forma
 	return nil
 }
 
-var listScheduledBackupsOkBodyScheduledBackupsItems0TypeCompressionPropEnum []interface{}
+var listScheduledBackupsOkBodyScheduledBackupsItems0TypeCompressionPropEnum []any
 
 func init() {
 	var res []string

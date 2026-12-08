@@ -664,7 +664,7 @@ var (
 		(*timestamppb.Timestamp)(nil),      // 10: google.protobuf.Timestamp
 		BackupMode(0),                      // 11: backup.v1.BackupMode
 		(*Metadata)(nil),                   // 12: backup.v1.Metadata
-		(BackupCompression)(0),             // 13: backup.v1.BackupCompression
+		BackupCompression(0),               // 13: backup.v1.BackupCompression
 	}
 )
 

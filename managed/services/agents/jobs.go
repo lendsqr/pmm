@@ -454,7 +454,6 @@ func (s *JobsService) StartMySQLBackupJob(
 		IncrementalBaseLsn: incrementalBaseLSN,
 	}
 
-	var err error
 	if mySQLReq.Compression, err = convertBackupCompression(compression); err != nil {
 		return err
 	}
@@ -627,7 +626,6 @@ func (s *JobsService) StartMySQLRestoreBackupJob(
 		},
 	}
 
-	var err error
 	if mySQLReq.Compression, err = convertBackupCompression(compression); err != nil {
 		return err
 	}

@@ -6056,8 +6056,8 @@
                         "x-order": 13
                       },
                       "compression": {
+                        "description": "BackupCompression specifies compression",
                         "type": "string",
-                        "title": "BackupCompression specifies compression",
                         "default": "BACKUP_COMPRESSION_UNSPECIFIED",
                         "enum": [
                           "BACKUP_COMPRESSION_UNSPECIFIED",
@@ -6848,8 +6848,8 @@
                         "x-order": 12
                       },
                       "compression": {
+                        "description": "BackupCompression specifies compression",
                         "type": "string",
-                        "title": "BackupCompression specifies compression",
                         "default": "BACKUP_COMPRESSION_UNSPECIFIED",
                         "enum": [
                           "BACKUP_COMPRESSION_UNSPECIFIED",
@@ -7218,8 +7218,8 @@
                         "x-order": 18
                       },
                       "compression": {
+                        "description": "BackupCompression specifies compression",
                         "type": "string",
-                        "title": "BackupCompression specifies compression",
                         "default": "BACKUP_COMPRESSION_UNSPECIFIED",
                         "enum": [
                           "BACKUP_COMPRESSION_UNSPECIFIED",
@@ -7303,8 +7303,8 @@
                   "description": "Available compression methods for the service.",
                   "type": "array",
                   "items": {
+                    "description": "BackupCompression specifies compression",
                     "type": "string",
-                    "title": "BackupCompression specifies compression",
                     "default": "BACKUP_COMPRESSION_UNSPECIFIED",
                     "enum": [
                       "BACKUP_COMPRESSION_UNSPECIFIED",
@@ -7348,7 +7348,7 @@
                         "x-order": 0
                       }
                     },
-                    "additionalProperties": {}
+                    "additionalProperties": true
                   },
                   "x-order": 2
                 }
@@ -7925,8 +7925,8 @@
                   "x-order": 12
                 },
                 "compression": {
+                  "description": "BackupCompression specifies compression",
                   "type": "string",
-                  "title": "BackupCompression specifies compression",
                   "default": "BACKUP_COMPRESSION_UNSPECIFIED",
                   "enum": [
                     "BACKUP_COMPRESSION_UNSPECIFIED",
@@ -8057,8 +8057,8 @@
                   "x-order": 7
                 },
                 "compression": {
+                  "description": "BackupCompression specifies compression",
                   "type": "string",
-                  "title": "BackupCompression specifies compression",
                   "default": "BACKUP_COMPRESSION_UNSPECIFIED",
                   "enum": [
                     "BACKUP_COMPRESSION_UNSPECIFIED",

@@ -632,7 +632,7 @@ var (
 		(*RestoreBackupResponse)(nil),         // 7: backup.v1.RestoreBackupResponse
 		DataModel(0),                          // 8: backup.v1.DataModel
 		(*timestamppb.Timestamp)(nil),         // 9: google.protobuf.Timestamp
-		(BackupCompression)(0),                // 10: backup.v1.BackupCompression
+		BackupCompression(0),                  // 10: backup.v1.BackupCompression
 		(*LogChunk)(nil),                      // 11: backup.v1.LogChunk
 	}
 )

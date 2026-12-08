@@ -369,7 +369,7 @@ func (o *ScheduleBackupBody) validateDataModel(formats strfmt.Registry) error {
 	return nil
 }
 
-var scheduleBackupBodyTypeCompressionPropEnum []interface{}
+var scheduleBackupBodyTypeCompressionPropEnum []any
 
 func init() {
 	var res []string
